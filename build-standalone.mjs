@@ -1,0 +1,14 @@
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+const root=new URL('./',import.meta.url);
+const read=p=>readFile(new URL(p,root),'utf8');
+let html=await read('dist/index.html');
+for(const name of ['style','visual-v2','tc-background','scene-open'])html=html.replace(`<link rel="stylesheet" href="${name}.css">`,`<style>${await read(`dist/${name}.css`)}</style>`);
+const images={};
+for(const name of ['hero','tuition','housing'])images[name]='data:image/png;base64,'+(await readFile(new URL(`dist/assets/${name}-tc.png`,root))).toString('base64');
+let app=(await read('dist/app.js')).replace(/^import .*\r?\n/,'');
+app=app.replace('`assets/${bgName}-tc.png`','embeddedImages[bgName]');
+const script='const embeddedImages='+JSON.stringify(images)+';\n'+(await read('dist/model.mjs')).replaceAll('export ','')+'\n'+app;
+html=html.replace('<script type="module" src="app.js"></script>',()=>`<script type="module">${script}</script>`);
+await mkdir(new URL('./exports/',root),{recursive:true});
+await writeFile(new URL('./exports/Survive-NYC-Chapter-1.html',root),html);
+console.log('Standalone HTML rebuilt with 3 embedded AI collages.');
