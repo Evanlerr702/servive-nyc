@@ -14,3 +14,5 @@ body[data-scene=tuition] .scene h1 br{display:none}
 body[data-scene=tuition] .scene h1 em{display:inline;margin-left:.2em}
 body[data-scene=tuition] .scene .lead{font-style:italic;border:2px solid #5b88ac;border-radius:10px;background:rgba(242,249,255,.88);padding:14px 20px;margin:18px auto 0;max-width:850px;text-shadow:none}
 @media(max-width:650px){body[data-scene=tuition] .scene{padding-inline:0}body[data-scene=tuition] .scene .lead{padding:12px 14px}}
+
+.button-link{display:inline-block;background:#214d73;color:#fff;text-decoration:none;font-weight:700;padding:11px 17px;border-radius:8px}.button-link:hover{background:#173e64}
