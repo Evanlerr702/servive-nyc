@@ -2,7 +2,13 @@
 
 An English-language financial literacy simulation for international students. Chapter 1: **Before NYC: Tuition & Housing**.
 
-## Run
+## Play online
+
+[Open Survive NYC — Chapter 1](https://evanlerr702.github.io/servive-nyc/)
+
+Open the link on any device. No installation or local server is needed.
+
+## Local development
 
 Use Node.js 18 or later. Run `npm start`, then visit http://127.0.0.1:4173. No dependency installation or build is needed. Run `npm test` for financial model checks. Serve `dist/` with any static hosting service; ES modules require HTTP rather than opening index.html directly.
 
@@ -34,4 +40,4 @@ All institutions, prices, exchange rates, deadlines, authorization outcomes, lea
 
 ## Team workflow
 
-Clone the repository, create a branch for your changes, run `npm test`, then open a pull request. The app stores progress on each browser independently; it does not collect classmates' feedback centrally. This repository does not automatically publish a website.
+Clone the repository, create a branch for your changes, run `npm test`, then open a pull request. The app stores progress on each browser independently; it does not collect classmates' feedback centrally. Every push to `main` runs the tests and publishes `dist/` to GitHub Pages through `.github/workflows/pages.yml`.
