@@ -1,4 +1,4 @@
-# Survive NYC — Chapter 1
+# Survive NYC — Chapters 1 & 2
 
 An English-language financial literacy simulation for international students. Chapter 1: **Before NYC: Tuition & Housing**.
 
@@ -34,9 +34,10 @@ Cognitive scaffolding: progressive stages, itemized costs, optional worked examp
 - `dist/app.js`: narrative, state, feedback and interactions.
 - `dist/style.css`, `visual-v2.css`, `tc-background.css`, `scene-open.css`: layered visual design and responsive layout.
 - `dist/assets/*-tc.png`: three AI-generated background collages.
-- `dist/index.html`: app shell.
+- `dist/index.html`: Chapter 1 app shell.
+- `dist/chapter2.html`: Chapter 2 banking and cards learning experience.
 
-All institutions, prices, exchange rates, deadlines, authorization outcomes, lease terms and costs are fictional teaching inputs, not financial recommendations. Font loading is optional; system font fallbacks are included. Progress and feedback stay in this browser. There is no analytics backend or class submission. The exported recap contains the three selected feedback answers. No written reflection is required. Chapters 2–4 are roadmap placeholders, not playable content.
+All institutions, prices, exchange rates, deadlines, authorization outcomes, lease terms and costs are fictional teaching inputs, not financial recommendations. Font loading is optional; system font fallbacks are included. Progress and feedback stay in this browser. There is no analytics backend or class submission. The exported recap contains the three selected feedback answers. No written reflection is required. Chapter 2, **Welcome to NYC: Banking & Cards**, is playable at `dist/chapter2.html` and linked from the Chapter 1 recap. Chapters 3–4 remain roadmap placeholders.
 
 ## Team workflow
 
