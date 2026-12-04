@@ -16,3 +16,6 @@ body[data-scene=tuition] .scene .lead{font-style:italic;border:2px solid #5b88ac
 @media(max-width:650px){body[data-scene=tuition] .scene{padding-inline:0}body[data-scene=tuition] .scene .lead{padding:12px 14px}}
 
 .button-link{display:inline-block;background:#214d73;color:#fff;text-decoration:none;font-weight:700;padding:11px 17px;border-radius:8px}.button-link:hover{background:#173e64}
+
+/* Keep mobile navigation within reach, matching Chapter 2. */
+@media(max-width:680px){body .actions{position:sticky;bottom:8px;z-index:5;background:rgba(244,250,255,.97);border:1px solid #bfd4e5;box-shadow:0 4px 18px #173d6015}}
