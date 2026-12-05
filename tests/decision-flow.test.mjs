@@ -4,10 +4,12 @@ import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
 import * as model from '../dist/model.mjs';
 const source=(await readFile(new URL('../dist/app.js',import.meta.url),'utf8')).replace(/^import .*\r?\n/,'');
+const learning=await readFile(new URL('../dist/learning-tools.js',import.meta.url),'utf8');
 function harness(){
  const listeners={},nodes=new Map();
  const node=s=>{if(!nodes.has(s))nodes.set(s,{innerHTML:'',textContent:'',disabled:false,focus(){},scrollIntoView(){},classList:{toggle(){}},setAttribute(){}});return nodes.get(s);};
  const context=vm.createContext({...model,Intl,console,setTimeout,localStorage:{getItem:()=>null,setItem(){}},window:{scrollTo(){}},document:{body:{dataset:{}},querySelector:node,getElementById:node,querySelectorAll:()=>[],addEventListener:(type,fn)=>listeners[type]=fn}});
+ vm.runInContext(learning,context);
  vm.runInContext(source+"\nglobalThis.api={set:s=>Object.assign(state,s),get:()=>state,tuitionPage,housingPage,quizPage,reflectPage,summaryPage,canContinue,render};",context);
  return {api:context.api,change:(name,value)=>listeners.change({target:{name,value}}),click:dataset=>listeners.click({target:{closest:()=>({dataset})}})};
 }
@@ -15,7 +17,7 @@ test('Tuition presents inputs, not computed totals; selecting alone reveals no f
  const {api,click}=harness();api.set({step:1});click({tuition:'friend'});
  let html=api.tuitionPage();assert.match(html,/Tuition/);assert.match(html,/7\.12/);assert.doesNotMatch(html,/142,400|AFTER YOUR DECISION|Compare all three results/);
  assert.equal(api.canContinue(),false);click({action:'decide-tuition'});assert.equal(api.get().tuitionReviewed,false);
- api.set({tuitionEstimate:'140000'});click({action:'decide-tuition'});html=api.tuitionPage();assert.match(html,/142,400/);assert.match(html,/rejected or reversed/);assert.match(html,/refund/);assert.equal(api.canContinue(),false);
+ api.set({tuitionEstimate:'140000',learning:{tuition:{reason:'cost',confidence:5}}});click({action:'decide-tuition'});html=api.tuitionPage();assert.match(html,/142,400/);assert.match(html,/rejected or reversed/);assert.match(html,/refund/);assert.equal(api.canContinue(),false);
  api.set({verified:true});assert.equal(api.canContinue(),true);
  click({action:'revise-tuition'});assert.equal(api.canContinue(),false);assert.doesNotMatch(api.tuitionPage(),/142,400|AFTER YOUR DECISION/);
  assert.equal(api.get().firstTuitionDecision.estimate,140000);

@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFile} from 'node:fs/promises';
+import * as model from '../dist/model.mjs';
+const shared=await readFile(new URL('../dist/learning-tools.js',import.meta.url),'utf8');
+async function harness(ch,saved=null){
+ const handlers={},nodes=new Map(),store=new Map(),popups=[];
+ if(saved)store.set(`survive-nyc-ch${ch}-v1`,JSON.stringify(saved));
+ const node=id=>{if(!nodes.has(id))nodes.set(id,{innerHTML:'',textContent:'',disabled:false,src:'',getAttribute(){return this.src},focus(){},addEventListener(){},remove(){this.removed=true},showModal(){},close(){}});return nodes.get(id)};
+ const document={body:{dataset:{}},querySelector:node,getElementById:node,addEventListener:(type,fn,capture)=>{handlers[type]||=[];capture?handlers[type].unshift(fn):handlers[type].push(fn)}};
+ const context=vm.createContext({...model,Intl,console,setTimeout,document,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},window:{scrollY:150,scrollTo(){},location:{},showAnswerFeedback:items=>popups.push(items)}});
+ vm.runInContext(shared,context);
+ let source=await readFile(new URL(ch===1?'../dist/app.js':`../dist/chapter${ch}.html`,import.meta.url),'utf8');
+ if(ch===1){source=source.replace(/^import .*\r?\n/,'');source+='\nglobalThis.api={get:()=>state,intro,tuitionPage,summaryPage,canContinue,render};';}
+ else{source=[...source.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).join('\n');source=source.replace(/\}\)\(\);\s*$/,'globalThis.api={get:()=>s,views,finish,render,quizReady,amountCorrect};})();');}
+ vm.runInContext(source,context);
+ function dispatch(type,target){let stopped=false;const e={target,stopImmediatePropagation(){stopped=true}};for(const fn of handlers[type]||[]){fn(e);if(stopped)break;}}
+ return {api:context.api,lt:context.window.LearningTools,node,popups,saved:()=>JSON.parse(store.get(`survive-nyc-ch${ch}-v1`)),change:t=>dispatch('change',t),click:dataset=>dispatch('click',{closest:selector=>selector==='[data-learn-action]'&&!dataset.learnAction?null:{dataset}}),input:t=>dispatch('input',t)};
+}
+test('Readiness requires three responses, accepts uncertainty, and persists before start',async()=>{
+ const h=await harness(1);h.api.get().priority='Keeping costs low';assert.equal(h.api.canContinue(),false);assert.doesNotMatch(h.api.intro(),/Your starting point/);
+ for(const key of ['transfer','credit','timing'])h.change({dataset:{learn:'precheck',key},type:'radio',value:'2'});
+ assert.equal(h.lt.precheckReady(h.api.get()),true);h.click({learnAction:'readiness'});assert.equal(h.api.canContinue(),true);assert.match(h.api.intro(),/Your starting point/);
+ const restored=await harness(1,h.saved());assert.equal(restored.api.canContinue(),true);
+ h.change({dataset:{learn:'precheck',key:'transfer'},type:'radio',value:'1'});assert.equal(h.api.canContinue(),false);
+});
+test('Tuition needs a reason and confidence before revealing results; attempts retain calibration',async()=>{
+ const h=await harness(1),s=h.api.get();Object.assign(s,{step:1,tuition:'bank',tuitionEstimate:'1'});h.click({action:'decide-tuition'});assert.equal(s.tuitionReviewed,false);
+ h.change({dataset:{learn:'reason',key:'tuition'},value:'cost'});h.change({dataset:{learn:'confidence',key:'tuition'},value:'5'});
+ assert.doesNotMatch(h.api.tuitionPage(),/See the math · Tuition total|felt confident/);h.click({action:'decide-tuition'});assert.match(h.api.tuitionPage(),/felt confident, but the calculation did not match/);assert.match(h.api.tuitionPage(),/<details class="math-drawer">/);
+ h.click({action:'revise-tuition'});s.tuitionEstimate='144550';h.click({action:'decide-tuition'});assert.equal(s.learning.attempts.length,2);assert.equal(s.learning.attempts[0].correct,false);assert.equal(s.learning.attempts[1].correct,true);
+ const restored=await harness(1,h.saved());assert.equal(restored.api.get().learning.attempts.length,2);
+});
+test('Card choice has an explicit confirmation and a reason-based check, not a right/wrong score',async()=>{
+ const h=await harness(2,{step:2}),s=h.api.get();h.change({name:'card',value:'debit'});assert.equal(s.cardReviewed,false);assert.doesNotMatch(h.api.views[2](),/Your reasoning check/);
+ h.click({a:'next'});assert.equal(s.step,2);h.change({dataset:{learn:'reason',key:'card'},value:'history'});h.change({dataset:{learn:'confidence',key:'card'},value:'4'});h.click({learnAction:'card-confirm'});assert.equal(s.cardReviewed,true);assert.match(h.api.views[2](),/does not create a credit-card repayment history/);assert.equal(h.popups.length,0);
+ h.change({name:'card',value:'credit'});assert.equal(s.cardReviewed,false);h.click({learnAction:'card-confirm'});assert.equal(s.learning.attempts.length,2);h.click({a:'next'});assert.equal(s.step,3);
+});
+test('Worked examples stay hidden until a decision has been made',async()=>{
+ for(const [ch,step,name,value] of [[2,3,'pay','minimum'],[3,1,'essentials','set'],[3,3,'weekly','track'],[4,1,'plan','adjust'],[4,2,'priority','contact']]){
+  const h=await harness(ch,{step});assert.doesNotMatch(h.api.views[step](),/class="math-drawer"/);h.change({name,value});assert.match(h.api.views[step](),/<details class="math-drawer">/);assert.doesNotMatch(h.api.views[step](),/<details class="math-drawer" open/);
+ }
+});
+test('Debrief changes the reality check, persists, exports, and never adds free text',async()=>{
+ for(const ch of [1,2,3,4]){
+  const h=await harness(ch),s=h.api.get();h.change({dataset:{learn:'debrief',key:'focus'},type:'radio',value:ch===2?'bank':'reserve'});h.change({dataset:{learn:'debrief',key:'strategy'},type:'radio',value:'reserve'});h.change({dataset:{learn:'action'},type:'checkbox',checked:true});
+  const html=h.lt.debrief(ch,s);assert.doesNotMatch(html,/textarea/);assert.match(html,ch===2?/fee-free/:/Protect money for surprises/);assert.equal(h.lt.exportData(ch,s).debrief.strategy,'reserve');assert.equal(h.saved().learning.debrief.action,ch===2?'bank':'reserve');
+ }
+});
+test('Concept map changes detail through accessible buttons and avoids guaranteed credit outcomes',async()=>{
+ const h=await harness(4,{step:6});h.click({learnAction:'map',key:'history'});const html=h.lt.conceptMap(h.api.get());assert.match(html,/data-key="history" aria-pressed="true"/);assert.match(html,/improvement is not guaranteed/);assert.match(html,/does not automatically remove a housing deposit/);
+});
+test('Numeric quizzes still accept decimals, reject blanks, and reset stale results',async()=>{
+ for(const ch of [2,3,4]){const h=await harness(ch,{step:4,calculationVersion:1}),s=h.api.get(),q=ch===2?'q2':'q1';s[ch===2?'q1':'q2']={2:'checking',3:'calendar',4:'verify'}[ch];s[q]='';assert.equal(h.api.quizReady(),false);h.input({id:'calculation-answer',value:({2:280,3:693,4:433}[ch])+'.00'});assert.equal(h.api.amountCorrect(),true);h.click({a:'check'});assert.equal(s.checked,true);h.input({id:'calculation-answer',value:'1'});assert.equal(s.checked,false);assert.equal(h.api.amountCorrect(),false);}
+});
