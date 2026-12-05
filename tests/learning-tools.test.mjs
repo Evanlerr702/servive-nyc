@@ -54,3 +54,23 @@ test('Concept map changes detail through accessible buttons and avoids guarantee
 test('Numeric quizzes still accept decimals, reject blanks, and reset stale results',async()=>{
  for(const ch of [2,3,4]){const h=await harness(ch,{step:4,calculationVersion:1}),s=h.api.get(),q=ch===2?'q2':'q1';s[ch===2?'q1':'q2']={2:'checking',3:'calendar',4:'verify'}[ch];s[q]='';assert.equal(h.api.quizReady(),false);h.input({id:'calculation-answer',value:({2:280,3:693,4:433}[ch])+'.00'});assert.equal(h.api.amountCorrect(),true);h.click({a:'check'});assert.equal(s.checked,true);h.input({id:'calculation-answer',value:'1'});assert.equal(s.checked,false);assert.equal(h.api.amountCorrect(),false);}
 });
+test('Chapters 3 and 4 require confirmation, retain first confidence, and invalidate changed choices',async()=>{
+ for(const config of [{ch:3,key:'dates',step:2,bad:'wait',good:'calendar',reason:'total',warning:/felt confident, but this plan leaves/},{ch:4,key:'verify',step:3,bad:'pay',good:'official',reason:'urgent',warning:/felt confident, but replying or paying/}]){
+  const {ch,key,step,bad,good,reason,warning}=config,h=await harness(ch,{step,calculationVersion:1}),s=h.api.get();
+  h.change({name:key,value:bad});assert.equal(s[key+'Reviewed'],false);assert.doesNotMatch(h.api.views[step](),/Your reasoning check|class="feedback /);
+  h.click({a:'next'});assert.equal(s.step,step);h.click({learnAction:'decision-confirm',key});assert.equal(s[key+'Reviewed'],false);
+  h.change({dataset:{learn:'reason',key},value:reason});h.change({dataset:{learn:'confidence',key},value:'5'});
+  assert.doesNotMatch(h.api.views[step](),warning);h.click({learnAction:'decision-confirm',key});assert.equal(s[key+'Reviewed'],true);assert.match(h.api.views[step](),warning);assert.equal(s.learning.attempts.length,1);
+  h.click({learnAction:'decision-confirm',key});assert.equal(s.learning.attempts.length,1);
+  const restored=await harness(ch,h.saved());assert.equal(restored.api.get()[key+'Reviewed'],true);assert.match(restored.api.views[step](),warning);
+  h.change({name:key,value:good});assert.equal(s[key+'Reviewed'],false);assert.doesNotMatch(h.api.views[step](),/Your reasoning check/);h.click({a:'next'});assert.equal(s.step,step);
+  h.change({dataset:{learn:'confidence',key},value:'2'});h.click({learnAction:'decision-confirm',key});assert.equal(s.learning.attempts.length,2);assert.equal(s.learning.attempts[0].confidence,5);assert.equal(s.learning.attempts[1].confidence,2);assert.match(h.api.views[step](),/felt unsure|feeling unsure/);
+  assert.equal(h.lt.exportData(ch,s).attempts.length,2);h.click({a:'next'});assert.equal(s.step,step+1);
+ }
+});
+test('Roadmap closes the current journey and distinguishes proposed modules from available chapters',async()=>{
+ const h=await harness(4,{step:6,calculationVersion:1});const html=h.api.finish();assert.match(html,/FOUR-CHAPTER JOURNEY COMPLETE/);assert.match(html,/Future Iteration Roadmap/);assert.match(html,/Tax Filing for International Students/);assert.match(html,/Internships &amp; W-2 \/ 1042-S Forms/);assert.match(html,/not available yet/);assert.match(html,/Development plan/);assert.doesNotMatch(html,/More chapters coming soon/);
+});
+test('Chapter 2 stylesheet has no orphaned Google Fonts fragment',async()=>{
+ const html=await readFile(new URL('../dist/chapter2.html',import.meta.url),'utf8');assert.doesNotMatch(html,/^700;800&family=/m);assert.match(html,/typography\.css/);
+});

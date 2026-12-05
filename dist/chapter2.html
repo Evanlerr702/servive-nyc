@@ -6,7 +6,6 @@
 <title>Survive NYC · Chapter 2: Banking & Cards</title>
 <style>
 :root{--ink:#17314b;--muted:#50677c;--blue:#214d73;--line:#bfd2e1;--paper:#e3eef8;--wash:#e5eef7;--gold:#c89835;--green:#346b9b;--red:#a23f32}
-700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
 *{box-sizing:border-box}body{margin:0;background:#e3eef8;color:var(--ink);font:16px/1.55 'DM Sans',Arial,sans-serif;min-height:100vh}
 header{height:80px;display:flex;justify-content:space-between;align-items:center;padding:0 5%;background:rgba(248,252,255,.94);border-bottom:1px solid #bfd2e1;gap:22px}.brand{font-size:30px;font-weight:800;letter-spacing:-1.8px;color:var(--ink);text-decoration:none}.brand span{color:#5688ae;font-weight:400}.brand b{margin-left:12px;color:#5688ae;font-size:35px;line-height:1}.edition{font-size:12px;letter-spacing:.12em;color:#466a89}
 #scene-background{position:absolute;top:65px;height:860px;width:100%;z-index:-1;pointer-events:none;overflow:hidden}#scene-background img{width:100%;height:100%;display:block;object-fit:cover;object-position:center top;opacity:1}#scene-background:after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 65%,#e3eef8 100%)}.shell{max-width:1100px;margin:22px auto;padding:0 18px 45px}.toolbar{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.12em;font-weight:700;color:#385b79}.toolbar>span{background:rgba(245,250,255,.86);padding:5px 9px;border-radius:4px}.pill{background:#dceaf6;padding:5px 10px;border-radius:99px}.progress{display:flex;gap:6px;margin:12px 0 18px}.progress i{height:5px;flex:1;background:#c9d7e4;border-radius:9px}.progress i.done{background:#3974a8}
@@ -29,7 +28,7 @@ body main .hero .lead,body main .scene .lead{margin-bottom:0}
 <div id="scene-background" aria-hidden="true"><img src="assets/bank-interior-collage.png" alt=""></div>
 <header><a class="brand" href="index.html" aria-label="Survive NYC home">survive<span>nyc</span><b>✳</b></a><span class="edition">A FIRST-MONTH FIELD GUIDE</span><div class="header-tools"><label class="chapter-jump"><span>CHAPTERS</span><select id="chapter-select" aria-label="Choose a chapter"><option value="index.html">01 · Before NYC</option><option value="chapter2.html" selected>02 · Banking &amp; cards</option><option value="chapter3.html">03 · Payments &amp; budgeting</option><option value="chapter4.html">04 · Financial challenges</option></select></label><button class="header-reset" data-a="restart">Start over</button></div></header>
 <div class="shell"><div class="toolbar"><span>CHAPTER 02 / WELCOME TO NYC</span><span id="count" class="pill"></span></div><div class="progress" id="progress" aria-label="Chapter progress"></div><main id="main" tabindex="-1" aria-live="polite"></main><div class="footer">Fictional teaching scenario · No real bank accounts or credit products are involved.</div></div>
-<script src="answer-feedback.js?v=1"></script><script src="learning-tools.js?v=1"></script>
+<script src="answer-feedback.js?v=1"></script><script src="learning-tools.js?v=2"></script>
 <script>
 (function(){
 const key='survive-nyc-ch2-v1';
