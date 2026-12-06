@@ -74,3 +74,17 @@ test('Roadmap closes the current journey and distinguishes proposed modules from
 test('Chapter 2 stylesheet has no orphaned Google Fonts fragment',async()=>{
  const html=await readFile(new URL('../dist/chapter2.html',import.meta.url),'utf8');assert.doesNotMatch(html,/^700;800&family=/m);assert.match(html,/typography\.css/);
 });
+test('Reflection options give contextual advice without marking a preferred answer',async()=>{
+ for(const [ch,values] of [[2,['fees','terms','budget']],[3,['calendar','weekly','reserve']],[4,['reserve','contacts','pause']]]){
+  const h=await harness(ch,{step:5,calculationVersion:1});for(const value of values){h.change({name:ch===2?'reflection':'habit',value});const html=h.api.views[5]();assert.match(html,/When to use it:/);assert.match(html,/options are not ranked/);assert.doesNotMatch(h.lt.habitFeedback(ch,value),/Correct|Incorrect|well done/);}
+ }
+});
+test('Weekly reflection distinguishes new transactions from unchanged bills',async()=>{
+ const h=await harness(3);assert.match(h.lt.habitFeedback(3,'weekly'),/new transactions/);assert.match(h.lt.habitFeedback(3,'weekly'),/does not mean looking up the same rent/);assert.match(h.lt.habitFeedback(3,'calendar'),/Record regular dates once/);
+});
+test('First chapter next-step choice is optional, saved and exported',async()=>{
+ const h=await harness(1);assert.match(h.lt.firstChapterHabit(h.api.get()),/Optional/);h.change({dataset:{learn:'nextstep'},type:'radio',value:'transfer'});assert.match(h.lt.firstChapterHabit(h.api.get()),/When to use it:/);assert.equal(h.saved().learning.nextStep,'transfer');assert.equal(h.lt.exportData(1,h.api.get()).nextStep,'transfer');const restored=await harness(1,h.saved());assert.equal(restored.api.get().learning.nextStep,'transfer');
+});
+test('Housing explains monthly versus arrival funds without giving the selected result',async()=>{
+ const source=await readFile(new URL('../dist/app.js',import.meta.url),'utf8');assert.match(source,/Why rate confidence\?/);assert.match(source,/\$3,000 · each month/);assert.match(source,/\$6,000 · starting arrival fund/);assert.match(source,/Do not add the two budgets together/);
+});

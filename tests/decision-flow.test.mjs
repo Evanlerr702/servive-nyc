@@ -38,7 +38,7 @@ test('Knowledge-check totals appear only after submitting both answers',()=>{
 test('Three feedback choices replace writing and allow completion for any valid opinion',()=>{
  const {api,change,click}=harness();api.set({step:5,tuition:'bank',housing:'shared'});
  assert.doesNotMatch(api.reflectPage(),/textarea|Your takeaway|data-rating/);
- assert.equal((api.reflectPage().match(/<fieldset/g)||[]).length,3);
+ assert.equal((api.reflectPage().match(/class="panel feedback-question"/g)||[]).length,3);
  assert.equal(api.canContinue(),false);
  change('feedback-understanding','Not yet');change('feedback-usefulness','Not helpful at all');
  assert.equal(api.canContinue(),false);
