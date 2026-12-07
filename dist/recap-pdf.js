@@ -137,6 +137,7 @@
         'Account: ' + ({a:'Campus checking',b:'Everyday checking',alerts:'Compare terms and set balance alerts'}[report.accountChoice] || 'Not recorded'),
         'Card: ' + ({debit:'Debit',credit:'Credit',compare:'Compare costs and payment terms first'}[report.cardChoice] || 'Not recorded'),
         'Statement: ' + ({full:'Pay the full statement balance',minimum:'Pay the minimum and carry a balance',review:'Review budget and statement terms'}[report.statementPlan] || 'Not recorded')]);
+      if(window.Currency) blocks.unshift(['Your currency setting', '1 USD = '+window.Currency.rateText(window.Currency.rate)+' '+window.Currency.code, 'Practice rate, not a live quote. New York bills remain in USD.']);
       const score = report.knowledgeCheck;
       blocks.unshift(['Your learning check', 'Latest score: ' + (score.latest ?? score.score) + ' / ' + score.outOf,
         'Confidence: ' + (report.initialConfidence ?? report.confidence) + ' / 5', 'Personal choices and feedback are not graded.']);
