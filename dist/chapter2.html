@@ -91,4 +91,28 @@ document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)ret
 render();
 })();
 </script>
+<script>
+(function () {
+  const main = document.getElementById('main');
+  if (!main) return;
+  const completionLabel = /CHAPTER (?:0[1-4] COMPLETE|COMPLETE)/i;
+  function updateContactLine() {
+    if (main.querySelector('.chapter-contact-line')) return;
+    const isComplete = completionLabel.test(main.textContent || '');
+    if (!isComplete) return;
+    const note = document.createElement('p');
+    note.className = 'chapter-contact-line';
+    note.style.cssText = 'margin:24px 0 8px;text-align:center;font-size:12px;line-height:1.6;color:#64748b;';
+    note.append('Have suggestions or feedback? Please email ');
+    const link = document.createElement('a');
+    link.href = 'mailto:jf3843@tc.columbia.edu';
+    link.textContent = 'jf3843@tc.columbia.edu';
+    link.style.cssText = 'color:inherit;text-decoration:underline;text-underline-offset:2px;';
+    note.append(link, '.');
+    main.append(note);
+  }
+  new MutationObserver(updateContactLine).observe(main, {childList:true});
+  updateContactLine();
+})();
+</script>
 </body></html>
